@@ -151,8 +151,10 @@ header {
   white-space: nowrap;
 }
 .brand img {
-  width: 1.38em;
+  width: 1.62em;
   height: auto;
+  border-radius: 23%;
+  box-shadow: 0 0 0 1px #ffe3a444, 0 3px 9px #001c2490;
 }
 nav,
 .tools,

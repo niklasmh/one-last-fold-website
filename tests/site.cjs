@@ -1,6 +1,22 @@
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
 const url = new URL(process.env.SITE_URL || "http://127.0.0.1:8768/").href;
+async function checkLogo(page) {
+  const icon = new URL("assets/icon.png", url).href;
+  const brand = await page
+    .locator("header .brand img")
+    .evaluate(async (image) => {
+      await image.decode();
+      return [image.src, image.naturalWidth, image.naturalHeight];
+    });
+  assert.deepEqual(brand, [icon, 512, 512]);
+  for (const rel of ["icon", "apple-touch-icon"]) {
+    const href = await page
+      .locator(`link[rel="${rel}"]`)
+      .evaluate((link) => link.href);
+    assert.equal(href, icon);
+  }
+}
 async function check(browser, mobile) {
   const page = await browser.newPage({
     viewport: mobile
@@ -17,6 +33,7 @@ async function check(browser, mobile) {
       failures.push(response.url());
   });
   await page.goto(url);
+  await checkLogo(page);
   await page.evaluate(() => document.fonts.ready);
   const press = (locator) => (mobile ? page.tap(locator) : page.click(locator));
   assert.deepEqual(
@@ -72,12 +89,14 @@ async function check(browser, mobile) {
   assert.equal(await page.evaluate(() => localStorage.length), 0);
   await press('footer a[href="support/"]');
   await page.waitForURL(`${url}support/`);
+  await checkLogo(page);
   assert.equal(
     await page.locator('a[href="mailto:privacy@nikkapp.com"]').count(),
     1,
   );
   await press('footer a[href="../privacy/"]');
   await page.waitForURL(`${url}privacy/`);
+  await checkLogo(page);
   assert.equal(await page.textContent("h1"), "Privacy policy");
   assert.doesNotMatch(await page.innerText("main"), /local preview/i);
   await page.goto(new URL("privacy.html", url).href);
