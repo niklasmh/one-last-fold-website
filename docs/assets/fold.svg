@@ -1,0 +1,11 @@
+<svg viewBox="0 0 230 145" xmlns="http://www.w3.org/2000/svg">
+<defs><pattern id="stars" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M12 6Q12 12 17 12Q12 12 12 18Q12 12 7 12Q12 12 12 6" fill="#ffdb8e"/><circle cx="1" cy="1" r="1" fill="#ffe9b3"/></pattern></defs>
+<g transform="rotate(5 115 73)">
+<rect x="42" y="19" width="146" height="112" rx="3" fill="#002228"/>
+<path d="M42 14H188V126H42Z" fill="#f9e2ae"/>
+<path d="M42 14H188V126H42Z" fill="#c73340"/><path d="M42 14H188V126H42Z" fill="url(#stars)"/>
+<path d="M42 14 100 70 42 126" fill="#8b2638"/><path d="M42 14 112 70 42 126" fill="#fff0c6"/>
+<path d="M42 14 112 70 42 126" fill="url(#stars)"/>
+<path d="M121 14V126" stroke="#fff7cd" stroke-width="2" stroke-dasharray="4 4"/>
+<path d="M211 84Q193 20 139 60L155 60M139 60L143 44" fill="none" stroke="#ffe393" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g></svg>
