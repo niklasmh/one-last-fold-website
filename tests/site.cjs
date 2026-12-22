@@ -89,6 +89,32 @@ async function checkLogo(page) {
     assert.equal(href, icon);
   }
 }
+async function checkHeader(page, mobile) {
+  const menu = page.locator("#menu");
+  const links = page.locator("#links");
+  assert.equal(await menu.isVisible(), mobile);
+  assert.equal(await links.isVisible(), !mobile);
+  if (!mobile) return;
+
+  const title = await page.locator("#title").boundingBox();
+  await menu.focus();
+  await page.keyboard.press("Enter");
+  assert.equal(await menu.getAttribute("aria-expanded"), "true");
+  assert.equal(
+    await page.locator("#links a:focus").getAttribute("href"),
+    "#gifts",
+  );
+  assert.deepEqual(await page.locator("#title").boundingBox(), title);
+  await page.keyboard.press("Escape");
+  assert.equal(await menu.getAttribute("aria-expanded"), "false");
+  assert.ok(await page.locator("#menu:focus").count());
+
+  await menu.tap();
+  assert.ok(await links.isVisible());
+  await page.touchscreen.tap(5, title.y + title.height);
+  assert.equal(await links.isVisible(), false);
+}
+
 async function check(browser, mobile) {
   const page = await browser.newPage({
     viewport: mobile
@@ -111,6 +137,7 @@ async function check(browser, mobile) {
   await page.goto(url);
   await checkLogo(page);
   await page.evaluate(() => document.fonts.ready);
+  await checkHeader(page, mobile);
   const press = (locator) => (mobile ? page.tap(locator) : page.click(locator));
   assert.deepEqual(
     await page
@@ -264,6 +291,25 @@ async function check(browser, mobile) {
     [1920, 1080],
   ]) {
     await page.setViewportSize({ width, height });
+    const bar = await page.locator(".bar").boundingBox();
+    const brand = await page.locator(".brand").boundingBox();
+    const tools = await page.locator(".tools").boundingBox();
+    const links = await page.locator("#links").boundingBox();
+    assert.ok(
+      brand.x + brand.width <= (links || tools).x,
+      `Brand overlaps at ${width}`,
+    );
+    if (links)
+      assert.ok(
+        links.x + links.width <= tools.x,
+        `Navigation overlaps at ${width}`,
+      );
+    assert.ok(tools.x + tools.width <= bar.x + bar.width);
+    const edition = await page.locator(".edition").boundingBox();
+    assert.ok(
+      edition.y >= bar.y + bar.height,
+      `Header covers the title at ${width}`,
+    );
     const play = await page.locator(".intro .play").boundingBox();
     assert.ok(play.y + play.height <= height);
     const tree = await page.locator("#tree").boundingBox();

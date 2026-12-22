@@ -20,8 +20,8 @@
   <link rel="icon" type="image/png" sizes="512x512" href="assets/icon.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="src/site.css?v=3">
-  <script defer src="src/home.js?v=3"></script>
+  <link rel="stylesheet" href="src/site.css?v=4">
+  <script defer src="src/home.js?v=4"></script>
   <script defer src="src/tree.js"></script>
 </head>
 <body id="home">
@@ -33,17 +33,20 @@
       <symbol id="forward" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
     </defs>
   </svg>
-  <header>
+  <header class="masthead">
     <div class="bar">
       <a class="brand" href="#home"><img src="assets/icon.png" width="42" height="42" alt="">One Last Fold</a>
       <nav id="links" aria-label="Main">
-        <a href="#gifts">The puzzles</a>
-        <a href="#how-to-play">How to play</a>
-        <a href="support/">Support</a>
+        <a href="#gifts">The puzzles<svg aria-hidden="true"><use href="#forward"/></svg></a>
+        <a href="#how-to-play">How to play<svg aria-hidden="true"><use href="#forward"/></svg></a>
+        <a href="support/">Support<svg aria-hidden="true"><use href="#forward"/></svg></a>
       </nav>
       <div class="tools">
-        <button class="music" aria-label="Music" aria-pressed="false"><svg aria-hidden="true"><use href="#note"/></svg><span>Music off</span></button>
-        <button id="menu" aria-label="Menu" aria-controls="links" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+        <button class="music" aria-label="Music" aria-pressed="false">
+          <svg class="wave" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10v4"/><path d="M7 6v12"/><path d="M12 3v18"/><path d="M17 8v8"/><path d="M22 10v4"/></svg>
+          <span>Music off</span>
+        </button>
+        <button id="menu" aria-label="Menu" aria-controls="links" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18"/><path d="M3 15h18"/></svg></button>
       </div>
     </div>
   </header>
@@ -53,8 +56,11 @@
       <div class="glints" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="spread">
         <div class="intro">
-          <h1 id="title">One Last Fold</h1>
-          <div class="edition"><span>Christmas Edition</span></div>
+          <div class="edition">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1v22M9 3l3 3 3-3M9 21l3-3 3 3M2.5 6.5l19 11M2.5 17.5l19-11M3 10.2 6.8 9 6 5M18 19l-.8-4 3.8-1.2M3 13.8 6.8 15 6 19M18 5l-.8 4 3.8 1.2"/></svg>
+            Christmas Edition
+          </div>
+          <h1 id="title">One Last <span>Fold<svg viewBox="0 0 224 20" aria-hidden="true" preserveAspectRatio="none"><path fill="currentColor" stroke="none" d="M2 15C49 2 153-5 210 6Q226 9 216 11C152 4 63 9 6 19Q-1 20 2 15Z"/></svg></span></h1>
           <p>A cozy puzzle game about wrapping gifts,<br> one fold at a time.</p>
           <div class="actions">
             <a class="download" href="https://apps.apple.com/app/one-last-fold/id6849230861"><img src="assets/app-store.svg" width="168" height="56" alt="Download on the App Store"></a>

@@ -4,11 +4,20 @@ function toggleMenu(open) {
   links.classList.toggle("open", open);
   menu.setAttribute("aria-expanded", String(open));
 }
-menu.addEventListener("click", () =>
-  toggleMenu(!links.classList.contains("open")),
-);
+menu.addEventListener("click", (event) => {
+  const open = !links.classList.contains("open");
+  toggleMenu(open);
+  // The compact menu appears below the controls but precedes them in tab order.
+  if (open && event.detail === 0)
+    links.querySelector("a").focus({ preventScroll: true });
+});
 document.addEventListener("click", (e) => {
-  if (!menu.contains(e.target)) toggleMenu(false);
+  if (links.classList.contains("open") && !menu.contains(e.target))
+    toggleMenu(false);
+});
+document.addEventListener("focusin", (e) => {
+  if (links.classList.contains("open") && !e.target.closest(".masthead"))
+    toggleMenu(false);
 });
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && links.classList.contains("open")) {
