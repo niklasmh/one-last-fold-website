@@ -2,6 +2,77 @@ const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
 const url = new URL(process.env.SITE_URL || "http://127.0.0.1:8768/").href;
 const store = "https://apps.apple.com/app/one-last-fold/id6849230861";
+async function waitForFold(page, index) {
+  await page.waitForFunction(
+    (n) =>
+      document.querySelectorAll(".pips .filled").length === n &&
+      document.querySelector("#tree").getAttribute("aria-busy") === "false",
+    index,
+  );
+}
+
+async function checkFoldQueue(browser) {
+  const page = await browser.newPage({ reducedMotion: "no-preference" });
+  let release;
+  const held = new Promise((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/roll-1.webp", async (route) => {
+    await held;
+    await route.continue();
+  });
+  // A failed animation still lands on its matching reduced-motion frame.
+  await page.route("**/roll-2.webp", (route) => route.abort());
+  await page.route("**/fold-2.webp", (route) => route.abort(), { times: 1 });
+  await page.goto(url);
+  const pressSeveral = () =>
+    page.evaluate(() => {
+      const tree = document.querySelector("#tree");
+      for (let i = 0; i < 9; i++) tree.click();
+    });
+  await pressSeveral();
+  assert.equal(await page.locator(".pips .filled").count(), 0);
+  assert.equal(await page.isVisible("#tree img"), true);
+  await page.click("#reset");
+  release();
+  await page.click("#tree");
+  await waitForFold(page, 1);
+  assert.equal(await page.isVisible("#tree canvas"), true);
+  await page.click("#tree");
+  await page.waitForSelector(".loadFailed");
+  await waitForFold(page, 1);
+  assert.match(await page.innerText("#progress"), /retry/);
+  const fallback = page.waitForRequest("**/fold-2.webp");
+  await page.click("#tree");
+  await fallback;
+  await waitForFold(page, 2);
+  await pressSeveral();
+  await page.waitForFunction(
+    () => document.querySelectorAll(".pips .filled").length === 5,
+  );
+  assert.doesNotMatch(await page.innerText("#progress"), /All wrapped/);
+  await page.click("#reset");
+  await waitForFold(page, 0);
+  assert.equal(await page.isVisible("#tree canvas"), false);
+  await pressSeveral();
+  await waitForFold(page, 6);
+  assert.match(await page.innerText("#progress"), /All wrapped/);
+  const treePixels = () =>
+    page.locator("#tree canvas").evaluate((canvas) => canvas.toDataURL());
+  const finalFrame = await treePixels();
+  await page.click("#tree");
+  await pressSeveral();
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await waitForFold(page, 6);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  assert.ok(
+    (await treePixels()) === finalFrame,
+    "Final frame changed after scrolling",
+  );
+  await page.close();
+  console.log("Fast taps, slow downloads, retry, reset and scrolling passed");
+}
+
 async function checkLogo(page) {
   const icon = new URL("assets/icon.png", url).href;
   const brand = await page
@@ -47,7 +118,7 @@ async function check(browser, mobile) {
       .evaluateAll((scripts) =>
         scripts.map((s) => s.getAttribute("src").split("?")[0]),
       ),
-    ["src/home.js"],
+    ["src/home.js", "src/tree.js"],
   );
   assert.equal(await page.locator("#board").count(), 0);
   assert.equal(await page.locator("video").getAttribute("preload"), "none");
@@ -84,14 +155,24 @@ async function check(browser, mobile) {
   assert.equal(await page.locator(".pips .filled").count(), 0);
   for (let i = 1; i <= 6; i++) {
     await press(i % 2 ? "#tree" : "#step");
-    const source = `assets/puzzles/${mobile ? "fold-" : "turn-"}${i}.webp`;
-    assert.equal(await page.getAttribute("#tree img", "src"), source);
-    await page.locator("#tree img").evaluate((img) => img.decode());
+    await waitForFold(page, i);
+    assert.ok(await page.isVisible("#tree canvas"));
     assert.equal(await page.locator(".pips .filled").count(), i);
   }
+  const moves = await page.evaluate(() =>
+    performance
+      .getEntriesByType("resource")
+      .map((entry) => new URL(entry.name).pathname.split("/").pop()),
+  );
+  assert.equal(
+    moves.some((file) => file.startsWith("roll-")),
+    !mobile,
+  );
+  assert.ok(moves.includes(mobile ? "fold-6.webp" : "roll-8.webp"));
   assert.match(await page.innerText("#progress"), /All wrapped/);
   await page.focus("#step");
   await page.keyboard.press("Enter");
+  assert.ok(await page.isVisible("#tree img"));
   assert.equal(
     await page.getAttribute("#tree img", "src"),
     "assets/puzzles/fold-0.webp",
@@ -217,6 +298,7 @@ async function check(browser, mobile) {
   try {
     await check(browser, false);
     await check(browser, true);
+    await checkFoldQueue(browser);
   } finally {
     await browser.close();
   }

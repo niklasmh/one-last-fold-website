@@ -20,8 +20,9 @@
   <link rel="icon" type="image/png" sizes="512x512" href="assets/icon.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="src/site.css?v=2">
-  <script defer src="src/home.js?v=2"></script>
+  <link rel="stylesheet" href="src/site.css?v=3">
+  <script defer src="src/home.js?v=3"></script>
+  <script defer src="src/tree.js"></script>
 </head>
 <body id="home">
   <svg class="symbols" aria-hidden="true" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
@@ -64,6 +65,7 @@
         <div class="demo" role="group" aria-label="Evergreen wrapping demo">
           <button id="tree" type="button" aria-label="Fold the tree, step 1 of 6">
             <img src="assets/puzzles/fold-0.webp" width="764" height="764" alt="Christmas tree on holly wrapping paper" fetchpriority="high">
+            <canvas width="640" height="640" aria-hidden="true" hidden></canvas>
             <span class="touch" aria-hidden="true"></span>
           </button>
           <div class="hint" aria-hidden="true">Tap to fold
