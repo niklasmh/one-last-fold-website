@@ -7,7 +7,7 @@ function toggleMenu(open) {
 menu.addEventListener("click", (event) => {
   const open = !links.classList.contains("open");
   toggleMenu(open);
-  // The compact menu appears below the controls but precedes them in tab order.
+  // The compact menu appears below its button but precedes them in tab order.
   if (open && event.detail === 0)
     links.querySelector("a").focus({ preventScroll: true });
 });
@@ -24,27 +24,6 @@ document.addEventListener("keydown", (e) => {
     toggleMenu(false);
     menu.focus();
   }
-});
-const music = document.querySelector("#soundtrack");
-const switches = document.querySelectorAll(".music");
-function updateMusic() {
-  for (const button of switches)
-    button.setAttribute("aria-pressed", String(!music.paused));
-  document.querySelector(".music span").textContent = music.paused
-    ? "Music off"
-    : "Music on";
-}
-music.addEventListener("play", updateMusic);
-music.addEventListener("pause", updateMusic);
-for (const button of switches) {
-  button.addEventListener("click", () => {
-    if (music.paused) music.play().catch(updateMusic);
-    else music.pause();
-    updateMusic();
-  });
-}
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden) music.pause();
 });
 
 const preview = document.querySelector("#preview");

@@ -127,7 +127,7 @@ async function check(browser, mobile) {
   const failures = [];
   const media = [];
   page.on("request", (request) => {
-    if (/\.(mp4|mp3)$/.test(request.url())) media.push(request.url());
+    if (request.resourceType() === "media") media.push(request.url());
   });
   page.on("pageerror", (error) => failures.push(error.message));
   page.on("response", (response) => {
@@ -149,7 +149,8 @@ async function check(browser, mobile) {
   );
   assert.equal(await page.locator("#board").count(), 0);
   assert.equal(await page.locator("video").getAttribute("preload"), "none");
-  assert.deepEqual(media, [], "Music and video must load only on request");
+  assert.equal(await page.locator("audio, .music, #soundtrack").count(), 0);
+  assert.deepEqual(media, [], "Video must load only on request");
   const playing = (clip) =>
     page.waitForFunction(
       (name) => {
@@ -164,11 +165,6 @@ async function check(browser, mobile) {
       clip,
       { timeout: 12000 },
     );
-  await press("header .music");
-  await page.waitForFunction(
-    () => document.querySelector("audio").currentTime > 0,
-  );
-  assert.equal(await page.textContent(".music span"), "Music on");
   const links = await page
     .locator('a[href*="apps.apple.com"]')
     .evaluateAll((nodes) => nodes.map((a) => a.href));
@@ -206,10 +202,7 @@ async function check(browser, mobile) {
   );
   await press(".intro .play");
   await playing("all-aboard");
-  assert.equal(
-    await page.getAttribute("dialog .music", "aria-pressed"),
-    "true",
-  );
+  assert.equal(await page.locator("video").evaluate((v) => v.muted), true);
   await press("#ending");
   await playing("all-aboard-solved");
   await press("#ending");
@@ -218,9 +211,6 @@ async function check(browser, mobile) {
   await playing("northern-dance");
   await press("#ending");
   await playing("northern-dance-solved");
-  await press("dialog .music");
-  await page.waitForFunction(() => document.querySelector("audio").paused);
-  assert.equal(await page.textContent(".music span"), "Music off");
   await press("#close");
   await page.waitForFunction(() => document.querySelector("video").paused);
   assert.equal(await page.locator("video").evaluate((v) => v.currentTime), 0);
@@ -243,6 +233,10 @@ async function check(browser, mobile) {
     await page.setViewportSize({ width, height });
     const video = await page.locator("video").boundingBox();
     assert(video.y >= 0 && video.y + video.height <= height);
+    const title = await page.locator("#previewTitle").boundingBox();
+    const close = await page.locator("#close").boundingBox();
+    assert.ok(Math.abs(title.x + title.width / 2 - width / 2) <= 1);
+    assert.ok(close.x >= title.x + title.width - 1);
   }
   await page.keyboard.press("Escape");
   assert.equal(await page.locator("dialog").isVisible(), false);
@@ -293,18 +287,14 @@ async function check(browser, mobile) {
     await page.setViewportSize({ width, height });
     const bar = await page.locator(".bar").boundingBox();
     const brand = await page.locator(".brand").boundingBox();
-    const tools = await page.locator(".tools").boundingBox();
-    const links = await page.locator("#links").boundingBox();
+    const navigation = await page
+      .locator("#links:visible, #menu:visible")
+      .boundingBox();
     assert.ok(
-      brand.x + brand.width <= (links || tools).x,
+      brand.x + brand.width <= navigation.x,
       `Brand overlaps at ${width}`,
     );
-    if (links)
-      assert.ok(
-        links.x + links.width <= tools.x,
-        `Navigation overlaps at ${width}`,
-      );
-    assert.ok(tools.x + tools.width <= bar.x + bar.width);
+    assert.ok(navigation.x + navigation.width <= bar.x + bar.width);
     const edition = await page.locator(".edition").boundingBox();
     assert.ok(
       edition.y >= bar.y + bar.height,
@@ -331,6 +321,8 @@ async function check(browser, mobile) {
       width,
     );
   }
+  assert.ok(media.length > 0);
+  assert.ok(media.every((src) => new URL(src).pathname.endsWith(".mp4")));
   assert.deepEqual(failures, []);
   await page.close();
   console.log(

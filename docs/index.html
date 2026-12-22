@@ -20,14 +20,13 @@
   <link rel="icon" type="image/png" sizes="512x512" href="assets/icon.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="src/site.css?v=4">
-  <script defer src="src/home.js?v=4"></script>
+  <link rel="stylesheet" href="src/site.css?v=5">
+  <script defer src="src/home.js?v=5"></script>
   <script defer src="src/tree.js"></script>
 </head>
 <body id="home">
   <svg class="symbols" aria-hidden="true" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
     <defs>
-      <symbol id="note" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12M9 10l11-2"/><ellipse cx="5.9" cy="18.4" rx="3.1" ry="2.5"/><ellipse cx="17" cy="16.4" rx="3" ry="2.5"/></symbol>
       <symbol id="triangle" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4Q6 2 8 3L21 11Q22.5 12 21 13L8 21Q6 22 6 20Z"/></symbol>
       <symbol id="again" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 6M4 5v6h6"/></symbol>
       <symbol id="forward" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
@@ -41,13 +40,7 @@
         <a href="#how-to-play">How to play<svg aria-hidden="true"><use href="#forward"/></svg></a>
         <a href="support/">Support<svg aria-hidden="true"><use href="#forward"/></svg></a>
       </nav>
-      <div class="tools">
-        <button class="music" aria-label="Music" aria-pressed="false">
-          <svg class="wave" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10v4"/><path d="M7 6v12"/><path d="M12 3v18"/><path d="M17 8v8"/><path d="M22 10v4"/></svg>
-          <span>Music off</span>
-        </button>
-        <button id="menu" aria-label="Menu" aria-controls="links" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18"/><path d="M3 15h18"/></svg></button>
-      </div>
+      <button id="menu" aria-label="Menu" aria-controls="links" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18"/><path d="M3 15h18"/></svg></button>
     </div>
   </header>
   <main>
@@ -130,7 +123,6 @@
   <footer><span>One Last Fold by <a href="https://nikkapp.com/" target="_blank" rel="noopener noreferrer">NikkApp</a></span><a href="support/">Support</a><a href="privacy/">Privacy</a></footer>
   <dialog id="preview" aria-labelledby="previewTitle">
     <div class="previewHead">
-      <button class="music" aria-label="Music" aria-pressed="false"><svg aria-hidden="true"><use href="#note"/></svg></button>
       <h2 id="previewTitle">The Letter</h2>
       <button id="close" aria-label="Close preview" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19"/></svg></button>
     </div>
@@ -138,6 +130,5 @@
     <p id="videoError" hidden>Couldn’t play the preview. <a href="assets/letter.mp4">Open the video</a></p>
     <div class="filmActions"><button id="ending">See it solved</button><button id="nextFilm">Next puzzle <svg aria-hidden="true"><use href="#forward"/></svg></button></div>
   </dialog>
-  <audio id="soundtrack" loop preload="none" src="assets/christmas.mp3"></audio>
 </body>
 </html>
