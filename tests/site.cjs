@@ -1,6 +1,7 @@
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
 const url = new URL(process.env.SITE_URL || "http://127.0.0.1:8768/").href;
+const store = "https://apps.apple.com/app/one-last-fold/id6849230861";
 async function checkLogo(page) {
   const icon = new URL("assets/icon.png", url).href;
   const brand = await page
@@ -27,6 +28,10 @@ async function check(browser, mobile) {
     reducedMotion: mobile ? "reduce" : "no-preference",
   });
   const failures = [];
+  const media = [];
+  page.on("request", (request) => {
+    if (/\.(mp4|mp3)$/.test(request.url())) media.push(request.url());
+  });
   page.on("pageerror", (error) => failures.push(error.message));
   page.on("response", (response) => {
     if (response.status() >= 400 || !response.url().startsWith(url))
@@ -40,21 +45,25 @@ async function check(browser, mobile) {
     await page
       .locator("script[src]")
       .evaluateAll((scripts) =>
-        scripts.map((s) => s.getAttribute("src")).sort(),
+        scripts.map((s) => s.getAttribute("src").split("?")[0]),
       ),
-    ["src/home.js", "src/winter.js"],
+    ["src/home.js"],
   );
   assert.equal(await page.locator("#board").count(), 0);
   assert.equal(await page.locator("video").getAttribute("preload"), "none");
-  const playing = () =>
+  assert.deepEqual(media, [], "Music and video must load only on request");
+  const playing = (clip) =>
     page.waitForFunction(
-      () => {
+      (name) => {
         const video = document.querySelector("video");
         return (
-          !video.paused && video.currentTime > 0 && video.videoWidth === 960
+          video.currentSrc.endsWith(`/${name}.mp4`) &&
+          !video.paused &&
+          video.currentTime > 0 &&
+          video.videoWidth === (name === "letter" ? 960 : 1200)
         );
       },
-      null,
+      clip,
       { timeout: 12000 },
     );
   await press("header .music");
@@ -62,18 +71,61 @@ async function check(browser, mobile) {
     () => document.querySelector("audio").currentTime > 0,
   );
   assert.equal(await page.textContent(".music span"), "Music on");
-  await press(mobile ? "#tree" : ".intro .play");
-  await playing();
+  const links = await page
+    .locator('a[href*="apps.apple.com"]')
+    .evaluateAll((nodes) => nodes.map((a) => a.href));
+  assert.deepEqual(links, [store, store]);
+  assert.equal(await page.locator('a[href*="play.google.com"]').count(), 0);
+  assert.match(await page.innerText(".platforms"), /Free on iPhone and iPad/);
+  assert.equal(await page.locator(".gallery img").count(), 3);
+  assert.ok(await page.isDisabled("#reset"));
+  await press("#tree");
+  await press("#reset");
+  assert.equal(await page.locator(".pips .filled").count(), 0);
+  for (let i = 1; i <= 6; i++) {
+    await press(i % 2 ? "#tree" : "#step");
+    const source = `assets/puzzles/${mobile ? "fold-" : "turn-"}${i}.webp`;
+    assert.equal(await page.getAttribute("#tree img", "src"), source);
+    await page.locator("#tree img").evaluate((img) => img.decode());
+    assert.equal(await page.locator(".pips .filled").count(), i);
+  }
+  assert.match(await page.innerText("#progress"), /All wrapped/);
+  await page.focus("#step");
+  await page.keyboard.press("Enter");
+  assert.equal(
+    await page.getAttribute("#tree img", "src"),
+    "assets/puzzles/fold-0.webp",
+  );
+  await press(".intro .play");
+  await playing("all-aboard");
+  assert.equal(
+    await page.getAttribute("dialog .music", "aria-pressed"),
+    "true",
+  );
+  await press("#ending");
+  await playing("all-aboard-solved");
+  await press("#ending");
+  await playing("all-aboard");
+  await press("#nextFilm");
+  await playing("northern-dance");
+  await press("#ending");
+  await playing("northern-dance-solved");
   await press("dialog .music");
   await page.waitForFunction(() => document.querySelector("audio").paused);
   assert.equal(await page.textContent(".music span"), "Music off");
   await press("#close");
   await page.waitForFunction(() => document.querySelector("video").paused);
   assert.equal(await page.locator("video").evaluate((v) => v.currentTime), 0);
+  await press('.gallery [data-film="crosswinds"]');
+  await playing("crosswinds");
+  await press("#ending");
+  await playing("crosswinds-solved");
+  await press("#close");
   if (mobile) await press("#menu");
   await press('nav a[href="#how-to-play"]');
   await press("#how-to-play button");
-  await playing();
+  await playing("letter");
+  assert.equal(await page.isVisible("#ending"), false);
   for (const [width, height] of [
     [390, 844],
     [844, 390],
@@ -91,6 +143,19 @@ async function check(browser, mobile) {
   await page.waitForURL(`${url}support/`);
   await checkLogo(page);
   assert.equal(
+    await page.getAttribute('main a[href*="apps.apple.com"]', "href"),
+    store,
+  );
+  await press(".examples summary");
+  await page.locator(".examples img").evaluateAll(async (images) => {
+    await Promise.all(
+      images.map((image) => {
+        image.loading = "eager";
+        return image.decode();
+      }),
+    );
+  });
+  assert.equal(
     await page.locator('a[href="mailto:privacy@nikkapp.com"]').count(),
     1,
   );
@@ -105,22 +170,41 @@ async function check(browser, mobile) {
   await press(".brand");
   await page.waitForURL(`${url}`);
   assert.equal(page.url(), url);
-  assert.deepEqual(failures, []);
+  await page.evaluate(() => document.fonts.ready);
   for (const [width, height] of [
     [320, 568],
     [375, 667],
+    [390, 844],
     [768, 1024],
+    [812, 600],
     [844, 390],
+    [1024, 768],
     [1366, 810],
+    [1920, 1080],
   ]) {
     await page.setViewportSize({ width, height });
     const play = await page.locator(".intro .play").boundingBox();
     assert.ok(play.y + play.height <= height);
+    const tree = await page.locator("#tree").boundingBox();
+    const badge = await page.locator(".intro .platforms").boundingBox();
+    assert.ok(
+      tree.y >= badge.y + badge.height || tree.x > play.x + play.width,
+      `Preview covers the controls at ${width}`,
+    );
+    const caption = await page.locator(".demoControls").boundingBox();
+    assert.ok(
+      caption.y + caption.height <=
+        (await page
+          .locator(".hero")
+          .evaluate((e) => e.getBoundingClientRect().bottom)),
+      "Preview gets clipped",
+    );
     assert.equal(
       await page.evaluate(() => document.documentElement.scrollWidth),
       width,
     );
   }
+  assert.deepEqual(failures, []);
   await page.close();
   console.log(
     mobile

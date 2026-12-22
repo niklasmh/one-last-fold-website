@@ -1,6 +1,6 @@
 # One Last Fold
 
-[Visit One Last Fold](https://onelastfold.nikkapp.com/) to watch the Christmas Edition gameplay preview, get help and read the privacy policy.
+[One Last Fold](https://onelastfold.nikkapp.com/) is the Christmas Edition website. Visitors can wrap the Evergreen tree in six taps, watch the puzzles and download the game on the App Store.
 
 ## Local preview
 
@@ -8,15 +8,17 @@ Use Python 3 and Node.js 22 or newer with npm. Run `npm start` and open [the loc
 
 ## Checks
 
-Install Google Chrome, then run `npm ci` once. With the preview running, use a second terminal for `npm test`. The Playwright tests check desktop and touch layouts, playback and replay, music, navigation, keyboard controls, and the support and privacy pages. Run `npm run lint` to check the scripts or `npm run format` to format them.
+Install Google Chrome, then run `npm ci` once. With the preview running, use a second terminal for `npm test`. Playwright checks desktop and touch layouts, reduced motion, the six folds, film playback and alternate endings, music, keyboard controls, store links and player help. Use `npm run lint` to check the scripts or `npm run format` to format them.
 
 ## Publishing
 
-GitHub Pages serves `docs/` from `main`. Changes to this branch publish automatically. Keep the custom domain in `docs/CNAME`. After deployment, run `SITE_URL=https://onelastfold.nikkapp.com/ npm test` to check the live site.
+GitHub Pages serves `docs/` from `main`. Changes to this branch publish automatically. Keep the custom domain in `docs/CNAME` and the publisher record in `docs/app-ads.txt`. After deployment, run `SITE_URL=https://onelastfold.nikkapp.com/ npm test` to check the live site.
 
-- `docs/index.html` contains the seasonal landing page and video dialog.
-- `docs/src/` holds the styles, winter scene and media controls.
-- `docs/assets/` contains the prerecorded Letter animation, soundtrack, artwork and licensed fonts.
+- `docs/index.html` contains the landing page, App Store links and media dialog. Check the listing for each platform before updating availability here and in `docs/support/`. Update the store link checks at the same time.
+- `docs/src/site.css` and `docs/src/home.js` style the site and control the recordings. Update the stylesheet and script query versions in the HTML when replacing cached files.
+- `docs/assets/puzzles/` contains six recorded Evergreen moves, stills for reduced motion, three iPhone examples and the link preview.
+- `docs/assets/films/` contains the three Last Move campaign clips. Each has a 3:2 JPEG poster and two MP4 exports, one ending on a tricky move and one with the `-solved` suffix. Load the clips on demand. The first gift uses `docs/assets/letter.mp4`.
+- `docs/assets/` also contains the game artwork, soundtrack, licensed fonts and Apple’s download badge.
 - `docs/support/` and `docs/privacy/` contain player help and privacy information. The older `privacy.html` link opens the same policy.
 
 This is a public website repository. Keep game source, private builds and credentials outside it.
